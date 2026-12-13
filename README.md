@@ -1,75 +1,118 @@
 <div align="center">
 
-# hermes-coder
+# hermes-stack
 
-**Isolated coding-only Hermes Agent stack (`coder` sticky default) with hardened Docker sandboxing, Obsidian Second Brain MCP, `agy`-first CLI delegation, Hermes Kanban, and zero-billing local E2E verification.**
+**`ASPIRING` / `PROTOTYPE` Gen 3 agentic engineering stack integrating unmodified `backnotprop/pstack` natively inside Hermes Agent (`v1.0.2+`), with residual workflow gaps filled by `hermes-coder` infrastructure (Kanban, `graphify` MCP, reconfigured `second-brain-engine` MCP, hardened Docker isolation, and local 4-layer E2E verification).**
 
-[![Hermes Agent: v0.23.6](https://img.shields.io/badge/Hermes%20Agent-v0.23.6-blue.svg)](https://hermes-agent.nousresearch.com/)
-[![Primary CLI: agy](https://img.shields.io/badge/Coding%20CLI-agy%20%2B%20codex%2Fopencode%2Fcopilot-0A66C2.svg)](skills/agy-coder-delegation/SKILL.md)
-[![Memory: Second Brain MCP](https://img.shields.io/badge/Memory-Second%20Brain%20MCP%20(9%20tools)-2E8555.svg)](skills/second-brain-wiki/SKILL.md)
-[![Testing: Local-Only Zero-Billing](https://img.shields.io/badge/Verification-Local%204--Layer%20%2B%20GH%20Actions-orange.svg)](skills/local-e2e-verification/SKILL.md)
-[![Benchmark: 100/100 PASS](https://img.shields.io/badge/Smoke%20Benchmark-100%2F100%20PASS-brightgreen.svg)](scripts/smoke-test-benchmark.sh)
+[![Status: PROTOTYPE / ASPIRING](https://img.shields.io/badge/Status-PROTOTYPE%20%2F%20ASPIRING-orange.svg)](#status-and-prototype-caution)
+[![Target Runtime: Hermes Agent v1.0.2+](https://img.shields.io/badge/Target-Hermes%20Agent%20v1.0.2%2B%20(Olympus)-blue.svg)](https://github.com/NousResearch/hermes-agent)
+[![Methodology: Unmodified pstack](https://img.shields.io/badge/Methodology-backnotprop%2Fpstack%20(60%20skills)-0A66C2.svg)](https://github.com/backnotprop/pstack)
+[![Gap Fillers: Kanban + Graphify + Second Brain](https://img.shields.io/badge/Gap%20Fillers-Kanban%20%2B%20Graphify%20%2B%20Second%20Brain-2E8555.svg)](#12-gap-closure-matrix-how-hermes-coder--hermes-v102-complete-pstack)
+[![Static Hygiene: Verified](https://img.shields.io/badge/Static%20Hygiene-verify--hygiene.sh-brightgreen.svg)](scripts/verify-hygiene.sh)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-[Purpose](#1-system-purpose-and-scope) · [Architecture](#2-five-layer-architecture) · [Workflow](#3-end-to-end-coding-workflow) · [Structure](#4-repository-structure) · [Validation](#5-empirical-validation-and-benchmark-scoreboard) · [Quickstart](#6-quickstart) · [Docs](#7-documentation-reading-order) · [References](#8-references-and-provenance)
+[Status](#status-and-prototype-caution) · [Evolution & Gap Matrix](#1-system-purpose-evolution-and-gap-closure) · [Architecture](#2-five-layer-architecture-aspiring) · [Workflow](#3-end-to-end-native-pstack-in-hermes-workflow-aspiring) · [Structure](#4-repository-structure) · [Validation](#5-validation-and-graduation-gate) · [Docs](#6-documentation-reading-order) · [References](#7-references-and-provenance)
 
 </div>
 
-This repository packages a reproducible, strictly isolated coding-assistant setup built on Nous Research's **Hermes Agent** for constrained Linux workstations (`15 GiB` RAM ceiling, strict zero-billing first).
-It adapts the modular Hermes Coder workflow (profile isolation + Docker sandbox + coding CLI delegation + Kanban orchestration + Obsidian LLM Wiki + automated PR testing) while removing cloud test credit limits and cleanly separating coding duties in Hermes from general/`pstack` workflows in OpenBot.
+> [!CAUTION]
+> **PROTOTYPE / ASPIRING BLUEPRINT ONLY - NOT YET DEPLOYED OR RUNTIME-VERIFIED.**
+> This repository intentionally contains **only** architecture documentation, machine-readable contracts, portable prototype configs, and static hygiene checks.
+> There is **no installer (`install.sh`)**, **no vendored `pstack/` runtime copy yet**, **no `agy` runtime wrapper**, and **no live `~/.hermes/` setup** in this prototype phase.
+> Active daily engineering remains on `npcmaul/agent-stack` (`v2.2.1`) + `npcmaul/second-brain-engine` until the [Graduation Gate](#52-graduation-criteria-prototype---active) passes.
+> Legacy `hermes-coder` `v1.0.1` runnable scripts remain preserved in Git history under tag `v1.0.1-legacy`.
 
 ---
 
-## 1. System Purpose and Scope
+## Status and Prototype Caution
 
-### 1.1 Engineering Problems Addressed
+`hermes-stack` is an **early-adopter Gen 3 architectural blueprint** merging the best of two previous systems into one native Hermes Agent (`v1.0.2+`) stack without duplicating harnesses:
 
-1. **Coding Agent Churn:** Rebuilding memory, project context, and verification pipelines every time a new coding CLI ships wastes effort. Hermes `coder` serves as the durable coordinator and Kanban board while delegating raw code generation to swappable CLIs (`agy` primary; `codex`, `opencode`, `copilot` for small non-frontier tasks).
-2. **Role Contamination Between Coding and General Chat:** Mixing general assistant prompts with engineering execution pollutes context and permissions. `scripts/install.sh` locks Hermes to `◆coder` (`hermes profile use coder`), isolating Hermes strictly for coding while OpenBot handles `pstack` and general tasks.
-3. **Session Amnesia Across Repositories:** Starting coding sessions cold causes repeated architecture rediscovery. Connecting the local `second-brain` MCP server (`second-brain-engine`) gives `coder` sub-millisecond, bi-temporal access to curated Obsidian context packs and decisions at `$0` API cost.
-4. **Unsafe Host Execution Under 15 GiB RAM:** Running autonomous shell commands directly on the host risks destructive side effects, while default `5 GB` containers exhaust memory alongside desktop GUIs. `profile/config.template.yaml` configures a persistent hardened Docker backend (`3584 MB` RAM, `2` CPU, `1g` `/dev/shm`, `docker_mount_cwd_to_workspace: false`, `docker_forward_env: []`, `--pids-limit=256`).
-5. **Cloud Testing Credit Ceilings:** Credit-capped SaaS test runners degrade once monthly free quotas run out. `skills/local-e2e-verification/SKILL.md` and `templates/pr-verification.yml` implement a 4-layer local verification pipeline (`hermes verify`, static/hygiene, unit, live API, headless Playwright E2E) plus a zero-billing GitHub Actions PR gate.
+1. **From `agent-stack` (Gen 2):** Unmodified `backnotprop/pstack` (`60` skills, `24` Lauren Tan principles, `comment-sicko`), hard deterministic hygiene gates, `FEATURE_MAP.md`, `GARDENING_QUEUE.md`, Trust Ladder / One-Way Door boundaries, Human Merge Gate, and cross-family adversarial review (`@poteto` -> `@interrogator`).
+2. **From `hermes-coder` + Hermes Agent `v1.0.2+` ("The Olympus Release"):** Every missing operational subsystem around `pstack` - persistent Kanban task tracking (`~/.hermes/kanban.db`), structural code-graph intelligence (`graphify` MCP), reconfigured cross-project strategic memory (`second-brain-engine` MCP), true hardened Docker sandbox isolation, local 4-layer zero-billing E2E verification (`hermes verify` + Playwright + PR CI), and native multi-vendor fresh-context subagents (`delegate_task`) without OpenBot Electron GUI overhead.
 
-### 1.2 System Boundaries
-
-- **Inside System Boundary:** `coder` profile `SOUL.md`, portable Docker + `second-brain` MCP config template, three custom skills (`agy-coder-delegation`, `local-e2e-verification`, `second-brain-wiki`), GitHub Actions PR gate template, idempotent sync script (`scripts/install.sh`), pre-push hygiene gate (`scripts/verify-hygiene.sh`), live 100-point smoke benchmark (`scripts/smoke-test-benchmark.sh`), and full operational docs.
-- **Outside System Boundary:** Runtime secrets and databases (`~/.hermes/**/.env`, `auth.json`, `state.db`, `kanban.db`), upstream `NousResearch/hermes-agent` source code, private Obsidian vault contents, host Docker daemon group provisioning (`sudo`), interactive LLM provider auth (`coder setup`), and `agent-stack` (`pstack` + OpenBot).
+**Why this repository is staged as `PROTOTYPE` right now:**
+Running `pstack` **natively inside Hermes** (without wrapping `agy`) depends on stable, affordable frontier model authentication directly inside Hermes.
+On **December 9, 2026**, Google opened a **30-day official OAuth pilot (Dec 9, 2026 - Jan 9, 2027)** granting personal **Google AI Ultra** subscribers direct OAuth login inside 7 coding agents including **Hermes Agent** (unlocking Gemini 4 `Hydrogen`, `Neon`, `Carbon` and Gemini `3.5 Flash-Lite` on a separate monthly allowance).
+Because post-Jan 9, 2027 OAuth terms, non-Ultra eligibility, Unpaid Services data boundaries, and real `v1.0.2+` `/context` token budgets with `60` skills + `21` MCP tools are still settling, `hermes-stack` freezes the clean target architecture first before writing installers or retiring `agent-stack`.
 
 ---
 
-## 2. Five-Layer Architecture
+## 1. System Purpose, Evolution, and Gap Closure
 
-Full component contracts and trust boundaries live in [ARCHITECTURE.md](ARCHITECTURE.md).
+### 1.1 Workflow Evolution: Gen 1 -> Gen 2 -> Gen 3 (`ASPIRING`)
 
-| Layer | Repository SSoT | Sync / Runtime Target | Responsibility |
+| Generation | Repository | Architecture | Status |
 |---|---|---|---|
-| **L0: Sandbox & Runtime** | [profile/config.template.yaml](profile/config.template.yaml) | `~/.hermes/profiles/coder/config.yaml` | Hardened persistent Docker sandbox (`3584 MB` RAM, `1g` `/dev/shm`, `--pids-limit=256`, zero host env leak) |
-| **L1: Coding Identity** | [profile/SOUL.md](profile/SOUL.md) | `~/.hermes/profiles/coder/SOUL.md` (`◆coder` sticky default) | Coding-only coordinator persona, 6-step control loop, anti-cheating, `MAX_RETRIES=3` circuit breaker |
-| **L2: Second Brain Wiki** | [skills/second-brain-wiki/SKILL.md](skills/second-brain-wiki/SKILL.md) | `second-brain` stdio MCP (`9` tools) | Recall context packs and active bi-temporal decisions before `/plan`; persist verified lessons afterward |
-| **L3: Execution & Testing Skills** | [skills/agy-coder-delegation/SKILL.md](skills/agy-coder-delegation/SKILL.md), [skills/local-e2e-verification/SKILL.md](skills/local-e2e-verification/SKILL.md) | `~/.hermes/profiles/coder/skills/` | Delegate heavy builds to `agy` (lightweight tasks to `codex`/`opencode`/`copilot`); enforce 4-layer local verification |
-| **L4: Kanban & PR Gate** | [templates/pr-verification.yml](templates/pr-verification.yml), [docs/GUIDEBOOK.md](docs/GUIDEBOOK.md) | `~/.hermes/kanban.db`, `~/.hermes/GUIDEBOOK.md`, repo CI | Multi-task Kanban board with evidence-enforced completion and zero-billing GitHub PR verification |
+| **Gen 1** | `npcmaul/dotfiles` | OS-level configuration, legacy multi-harness hooks, and early prompting workflows | Archived / Superseded |
+| **Gen 2** | `npcmaul/agent-stack` (`v2.2.1`) | Unmodified `pstack` (`60` skills) running on `100% agy` + 2-bot OpenBot Desktop GUI (`@poteto` + `@interrogator`) + hard hygiene gates | **ACTIVE (Daily Driver)** |
+| **Side Lab** | `hermes-coder` (`v1.0.1-legacy`) | Isolated Hermes `v0.23.6` Docker coding assistant with Kanban, `second-brain` MCP, and local 4-layer E2E verification | Archived at Git tag `v1.0.1-legacy` |
+| **Gen 3** | **`npcmaul/hermes-stack`** *(this repo)* | **Native `pstack` inside Hermes Agent `v1.0.2+`**, with `pstack` & `agent-stack` residual gaps closed by `hermes-coder` subsystems (Kanban, `graphify`, reconfigured `second-brain-engine`, Docker sandbox, 4-layer E2E, multi-vendor `delegate_task`) | **`PROTOTYPE / ASPIRING`** |
+
+### 1.2 Gap Closure Matrix: How `hermes-coder` + Hermes `v1.0.2+` Complete `pstack`
+
+Every architectural component in `hermes-stack` exists to close a **verified residual gap** documented in `agent-stack` (`docs/PSTACK_WORKFLOW_GUIDEBOOK.md` Section 10) or inherent to standalone `pstack`:
+
+| # | Gap in `pstack` / Gen 2 (`agent-stack`) | Closed in `hermes-stack` By | Concrete Engineering Gain |
+|---|---|---|---|
+| **1** | **OpenBot Sandbox only overrides `HOME`** (Electron AppImage needs GUI sockets, preventing true container isolation) | **Hermes `v1.0.2+` headless CLI/TUI/Gateway + hardened Docker sandbox** (`3584 MB` RAM, `2` CPU, `1g` `/dev/shm`, `--pids-limit=256`, `docker_forward_env: []`) + `hermes worktree` / `egress` firewall | True container containment with zero Electron GUI RAM overhead inside `15 GiB` RAM (viable precisely because `pstack` runs natively inside Hermes without needing host `agy`!) |
+| **2** | **Manual GUI/Git drift** between `openbot/bots.json` and OpenBot's event-sourced `openbot.db` | **Declarative filesystem-first Hermes profile** (`~/.hermes/profiles/pstack/` synced strictly from Git) | Zero manual prompt copy-pasting; `SOUL.md`, `config.yaml`, `skills/`, and `hooks/` stay 100% reproducible |
+| **3** | **Host plugin bloat** (`vercel-plugin` + `data-agent-kit-plugin` adding 50+ unrelated skills on host `agy`) | **Strict Hermes profile isolation** (`hermes profile use pstack`) + tiered on-demand skill loading + `prompt_caching.cache_ttl: auto` | Clean engineering profile containing only `60` unmodified `pstack` skills, `custom-skills/`, and explicitly declared MCP servers |
+| **4** | **Single-bot `/interrogate` in direct `agy` cannot mix vendors** (`invoke_subagent` exposes 4 tiers, not vendor slugs, forcing 2-bot OpenBot) | **Hermes native multi-provider `delegate_task` + `fallback` + `moa`** | Restores Lauren Tan's true single-session continuous builder (`@poteto`) spawning a **fresh-context cross-vendor `@interrogator` subagent** (e.g., Gemini 4 Neon via Google AI Ultra OAuth/API auditing Claude/GPT builder diffs) plus `comment-sicko` |
+| **5** | **`pstack` lacks persistent multi-task board & work queuing** across repositories | **Hermes Kanban** (`~/.hermes/kanban.db`, `--max 1` RAM-safe dispatch, evidence-enforced `triage -> todo -> ready -> running -> review -> done`) | Durable multi-feature tracking across sessions without polluting global `AGENTS.md` |
+| **6** | **`pstack` `/blast-radius`, `/how`, and `/interrogate` rely on slow text grep** | **`graphify` MCP (`12` structural code-graph tools)** (`query_graph`, `affected`, `get_neighbors`, `god_nodes`, `shortest_path`, `get_pr_impact`, `triage_prs`) | Instant dependency/blast-radius analysis before edits and during adversarial review |
+| **7** | **`pstack` has no cross-project strategic memory engine** | **Reconfigured `second-brain-engine` stdio MCP (`9` guarded FastMCP tools)** decoupled from `agy`/OpenBot assumptions | Sub-millisecond bi-temporal Obsidian recall (`get_context_pack`, `search_notes`) before `/how` and verified persistence (`write_memory`) after merge |
+| **8** | **Ad-hoc local E2E testing & external transcript scraping** (`mine-transcripts.py` coupled to `agy` JSONL) | **`hermes verify` + `hermes-coder` 4-layer local zero-billing verification** (`static/hygiene -> unit -> live API -> headless Playwright E2E` + PR Actions gate) + **native Hermes SQLite `FTS5` `state.db` reflection** | Full debugging/review trajectory lives directly inside Hermes `state.db` (eliminating subprocess memory blindness) while enforcing real live-artifact verification at `$0` SaaS cost |
+| **9** | **No remote async surface, supply-chain audit, or emergency kill switch** | **Hermes `v1.0.2+` Gateway (CLI/TUI + optional Telegram/Signal/Web), `hermes security` (OSV.dev audit), `hermes approvals`, `hermes pause`/`resume`** | Safe remote supervision, allowlist hardening, and instant kill-switch control |
+
+### 1.3 System Boundaries
+
+- **Inside System Boundary (Prototype Phase):** Five-layer blueprint ([ARCHITECTURE.md](ARCHITECTURE.md)), native `pstack`-in-Hermes operational specification ([docs/WORKFLOW_BLUEPRINT.md](docs/WORKFLOW_BLUEPRINT.md)), verified provider/OAuth/ToS matrix ([docs/PROVIDER_AUTH_MATRIX.md](docs/PROVIDER_AUTH_MATRIX.md)), `@interrogator` structured output contract ([contracts/review.schema.json](contracts/review.schema.json)), portable Hermes `v1.0.2+` `pstack` profile config ([config/config.prototype.yaml](config/config.prototype.yaml)), `pstack` coordinator/builder persona ([config/SOUL.prototype.md](config/SOUL.prototype.md)), and deterministic static hygiene gate ([scripts/verify-hygiene.sh](scripts/verify-hygiene.sh)).
+- **Outside System Boundary (Prototype Phase):** Runtime installation scripts (`install.sh`), vendored `pstack/` directory copy, live `~/.hermes/` edits, external `agy` runtime wrappers, runtime secrets/databases (`.env`, `auth.json`, `state.db`, `kanban.db`), and active Gen 2 `agent-stack` files.
 
 ---
 
-## 3. End-to-End Coding Workflow
+## 2. Five-Layer Architecture (`ASPIRING`)
+
+Full component contracts, trust boundaries, token-budget risks, and failure modes live in [ARCHITECTURE.md](ARCHITECTURE.md).
+
+| Layer | Name | Origin Heritage | Prototype Artifacts | Target Runtime Responsibility |
+|---|---|---|---|---|
+| **L0** | **Runtime, Sandbox & Safety** | `hermes-coder` + Hermes `v1.0.2+` | [config/config.prototype.yaml](config/config.prototype.yaml) | Headless Hermes `v1.0.2+` (`dashboard.sessions: gateway`, no Desktop GUI), hardened Docker sandbox (`3584 MB` RAM, `2` CPU, `1g` `/dev/shm`, `--pids-limit=256`, `docker_forward_env: []`), `hermes worktree`, `hermes security`, `hermes pause`/`resume` |
+| **L1** | **Global Identity & Cacheable Prefix** | `agent-stack` + `hermes-coder` | [config/SOUL.prototype.md](config/SOUL.prototype.md) | Dedicated `pstack` sticky profile (`<= 60`-line static prefix for `prompt_caching.cache_ttl: auto`), Lauren Tan zero-sycophancy discipline, bounded Hermes `MEMORY.md` (~2,200 chars) + `USER.md` (~1,375 chars) |
+| **L2** | **Unmodified `pstack` Skills & Multi-Vendor Subagents** | `agent-stack` (`backnotprop/pstack`) + Hermes `delegate_task` | [contracts/review.schema.json](contracts/review.schema.json), [docs/PROVIDER_AUTH_MATRIX.md](docs/PROVIDER_AUTH_MATRIX.md) | `60` unmodified `pstack` skills (`agentskills.io` native, copied cleanly via `cp -a` for Docker safe-mount) + `custom-skills/` + `comment-sicko` + fresh-context cross-vendor `@interrogator` via `delegate_task` + `fallback` provider chain |
+| **L3** | **Gap-Filler MCPs, Kanban & Native Telemetry** | `hermes-coder` + `second-brain-engine` + `graphify` | [config/config.prototype.yaml](config/config.prototype.yaml), [docs/WORKFLOW_BLUEPRINT.md](docs/WORKFLOW_BLUEPRINT.md) | Reconfigured `second-brain-engine` stdio MCP (`9` tools, strategic SSoT), `graphify` stdio MCP (`12` tools, blast-radius/impact graph), Hermes Kanban (`~/.hermes/kanban.db`, `--max 1`), native SQLite `FTS5` `state.db` reflection (explicitly disabling duplicate `memory-wiki`) |
+| **L4** | **Project Contract, Local 4-Layer E2E & Hard Hooks** | `agent-stack` + `hermes-coder` | [scripts/verify-hygiene.sh](scripts/verify-hygiene.sh), [docs/WORKFLOW_BLUEPRINT.md](docs/WORKFLOW_BLUEPRINT.md) | `AGENTS.md`, `BRIEF.md`, `FEATURE_MAP.md`, `GARDENING_QUEUE.md`, Human Merge Gate PR template, `hermes hooks` + Git `pre-commit` hygiene gate, `hermes verify` + 4-layer local zero-billing E2E (`static -> unit -> live API -> headless Playwright`) + PR Actions CI |
+
+---
+
+## 3. End-to-End Native `pstack`-in-Hermes Workflow (`ASPIRING`)
 
 ```text
-[1. Recall]   second-brain MCP (get_context_pack, search_notes)
-                  |
-                  v
-[2. Plan]     Hermes `coder` (/plan read-only exploration -> human approval)
-                  |
-                  v
-[3. Track]    Hermes Kanban (boards -> create/decompose -> dispatch --max 1)
-                  |
-                  v
-[4. Build]    Hardened Docker Sandbox -> agy (primary) | codex/opencode/copilot (lightweight)
-                  |
-                  v
-[5. Verify]   hermes verify + 4-Layer Local Stack (Static -> Unit -> Live API -> Playwright E2E)
-                  |  (Circuit breaker: stop & escalate after MAX_RETRIES=3)
-                  v
-[6. Ship]     second-brain write_memory -> clean feature branch -> gh pr create -> GH Actions PR Gate -> Human Merge
+[Stage 0: Strategic Recall & Task Intake (second-brain MCP + Kanban)]
+  second-brain MCP (`get_context_pack`, `search_notes`) -> Trust Ladder & One-Way Door check
+  -> `handoff/BRIEF.md` + `docs/FEATURE_MAP.md` + Hermes Kanban card (`ready`, `--max 1`)
+                                |
+                                v
+[Stage 1: Continuous Builder Session (Hermes `pstack` Profile - `/poteto-mode`)]
+  - Understand & map impact: `/how`, `/why`, `/blast-radius` supercharged by `graphify` MCP (`affected`, `god_nodes`)
+  - Implement inside hardened Docker / `hermes worktree`: `/tdd`, `/correct`, `/statechart`
+  - Clean & verify live artifact: `/no-comments` (`comment-sicko` via `delegate_task`)
+    -> `hermes verify` + 4-layer local E2E (static/hygiene -> unit -> live API -> headless Playwright)
+    -> Deterministic `scripts/verify-hygiene.sh` + Git `pre-commit` hook (HARD GATE before review)
+                                |
+                                v  Fresh disposable context (Hermes "Subagents Know Nothing")
+[Stage 2: Cross-Vendor Adversarial Review (Hermes `delegate_task` -> `@interrogator`)]
+  - Different model family from builder (e.g., Gemini 4 Neon via Google AI Ultra OAuth/API vs Claude/GPT builder)
+  - Runs `/interrogate` + `graphify` (`get_pr_impact`) + `comment-sicko` + `/unslop`
+  - Returns strict JSON matching `contracts/review.schema.json` (`PASS` | `NEEDS_FIX`, `MAX_RETRIES=3`)
+                                |
+                                v
+[Stage 3: Persist, Reflect & Human Merge Gate]
+  - Durable strategic lessons -> `second-brain` MCP (`write_memory`)
+  - Systemic anti-patterns -> `handoff/GARDENING_QUEUE.md` (promoted to lint/CI rules)
+  - Periodic reflection over native Hermes SQLite `state.db` -> `custom-skills/`
+  - Kanban card -> `review`; Human executes active bounded PR review & final merge
 ```
 
 ---
@@ -77,102 +120,69 @@ Full component contracts and trust boundaries live in [ARCHITECTURE.md](ARCHITEC
 ## 4. Repository Structure
 
 ```text
-hermes-coder/
-├── AGENTS.md                         # Repository-local agent invariants
-├── ARCHITECTURE.md                   # Five-layer architecture, contracts, trust boundaries
-├── CHANGELOG.md                      # Release history
-├── LICENSE                           # MIT license
-├── README.md                         # System overview, workflow, validation, quickstart
+hermes-stack/
+├── AGENTS.md                        # Prototype repository contract and anti-vaporware invariants
+├── ARCHITECTURE.md                  # Five-layer hermes-stack blueprint, gap closure, and trust boundaries
+├── CHANGELOG.md                     # Evolution history (v1.0.0 -> v1.0.1-legacy -> v2.0.0-prototype)
+├── LICENSE                          # MIT License
+├── README.md                        # System overview, prototype caution, gap matrix, workflow, and graduation gate
+├── config/
+│   ├── SOUL.prototype.md            # Native pstack-in-Hermes builder/coordinator persona prototype
+│   └── config.prototype.yaml        # Portable Hermes v1.0.2+ config (Docker sandbox, second-brain + graphify MCP, Kanban, caching)
+├── contracts/
+│   └── review.schema.json           # JSON Schema (Draft 2020-12) for fresh-context @interrogator delegate_task output
 ├── docs/
-│   └── GUIDEBOOK.md                  # Comprehensive Indonesian operational guidebook
-├── profile/
-│   ├── SOUL.md                       # Coding-only Hermes `coder` system identity
-│   └── config.template.yaml          # Portable Docker + Second Brain MCP config baseline
-├── scripts/
-│   ├── install.sh                    # Idempotent sync to ~/.hermes/profiles/coder
-│   ├── smoke-test-benchmark.sh       # 100-point live verification benchmark (5 categories)
-│   └── verify-hygiene.sh             # Pre-push secret, anti-cheat, path, and dash gate
-├── skills/
-│   ├── agy-coder-delegation/SKILL.md # agy primary + codex/opencode/copilot fallback policy
-│   ├── local-e2e-verification/SKILL.md # 4-layer local zero-billing verification pipeline
-│   └── second-brain-wiki/SKILL.md    # Obsidian Second Brain MCP recall/persist workflow
-└── templates/
-    └── pr-verification.yml           # Zero-billing GitHub Actions PR verification workflow
+│   ├── PROVIDER_AUTH_MATRIX.md      # Verified multi-vendor auth matrix, Dec 9 Google AI Ultra OAuth pilot, and data boundaries
+│   └── WORKFLOW_BLUEPRINT.md        # Complete Cursor-to-Hermes pstack mapping, second-brain reconfiguration, RAM budget, and graduation checklist
+└── scripts/
+    └── verify-hygiene.sh            # Deterministic static validator (hygiene, privacy, dashes, JSON & YAML syntax)
 ```
 
 ---
 
-## 5. Empirical Validation and Benchmark Scoreboard
+## 5. Validation and Graduation Gate
 
-All automated checks below run against the real live Hermes `v0.23.6` runtime via `./scripts/smoke-test-benchmark.sh` and `./scripts/verify-hygiene.sh`.
+### 5.1 What Is Verified Today (Static Only)
 
-| Category | Checks Covered | Weight | Status |
-|---|---|---:|---|
-| **1. Runtime & Profile Isolation** | `hermes --version`, `◆coder` sticky default, `SOUL.md` symlink SSoT, `coder` CLI alias | `20 / 20` | **PASS** |
-| **2. Hardened Docker Config** | `config check`, `backend=docker`, `container_memory=3584`, `docker_shm_size=1g`, `docker_mount_cwd_to_workspace=false`, `docker_forward_env=[]` | `20 / 20` | **PASS** |
-| **3. Custom Skills Surface** | `agy-coder-delegation`, `local-e2e-verification`, and `second-brain-wiki` enabled in `hermes -p coder skills list` | `20 / 20` | **PASS** |
-| **4. Live Second Brain MCP** | Live stdio connection via `hermes -p coder mcp test second-brain` and discovery of all `9` tools | `20 / 20` | **PASS** |
-| **5. Kanban Lifecycle & Hygiene** | `kanban.db` + `coder` assignee, live `create -> complete --result -> archive`, zero-secret / zero-path-leak hygiene gate | `20 / 20` | **PASS** |
-| **Total Automated Score** | **17 weighted checks** | **`100 / 100`** | **PASS** |
+Run `bash scripts/verify-hygiene.sh` to verify every prototype artifact deterministically:
 
-### Live Runtime Verification Evidence (`VERIFIED`)
+| Check | Scope | Status |
+|---|---|---|
+| **Git & Secret Hygiene** | Whitespace, conflict markers, zero `.env`/`auth.json`/`*.db` files, zero raw secret patterns | **VERIFIED (`verify-hygiene.sh`)** |
+| **Privacy & Style Hygiene** | Zero hardcoded personal home paths, zero em/en dashes in Markdown | **VERIFIED (`verify-hygiene.sh`)** |
+| **Contract & Config Syntax** | Valid JSON (`contracts/review.schema.json`) and valid YAML (`config/config.prototype.yaml`) | **VERIFIED (`verify-hygiene.sh`)** |
+| **Live Hermes `v1.0.2+` + `pstack` Runtime** | Real `/context` token budget (`60` skills + `21` MCP tools), Docker MCP stdio bridging, cross-vendor `delegate_task` E2E | **`UNVERIFIED / ASPIRING`** |
 
-- **Hardened Docker Sandbox Execution (`PASS`):** Executed live via Hermes `terminal_tool` inside `nousresearch/hermes-sandbox:desktop` (`exit_code: 0`, `Node v26.14.0`, `Python 3.13.18`, `/dev/shm = 1.0G`, cgroup `memory.max = 3758096384` bytes = `3584 MB`, `pids.max = 256`, and all `3` custom skills mounted read-only under `/root/.hermes/skills/`).
-- **Live Second Brain MCP (`PASS`):** Verified via `hermes -p coder mcp test second-brain` (`Connected`, `9/9` tools discovered over stdio).
-- **Omarchy Host Note:** After enabling sudoless Docker via `omarchy-setup-security-sudoless-docker`, reboot once so existing desktop GUI sessions inherit the `docker` group; pre-pull `nousresearch/hermes-sandbox:desktop` once so cold pulls do not hit Hermes's `60s` cgroup probe timeout.
-- **Zero-Billing Coordinator Provider Note:** `openai-codex` (`gpt-6-luna`) is configured; add a free backup provider (`Google AI Studio` free API key or `qwen-oauth`) via `hermes -p coder fallback` so rate-limit windows (`HTTP 429`) never stall Kanban dispatch.
+### 5.2 Graduation Criteria (`PROTOTYPE` -> `ACTIVE`)
 
----
+Do **not** write live installers, vendor `pstack/`, or migrate daily work off `agent-stack` until **all 5 gates** are empirically verified (`PASS`):
 
-## 6. Quickstart
-
-### Prerequisites
-
-1. Install **Hermes Agent** (`v0.23.6+`) with Desktop support:
-   ```bash
-   curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash -s -- --non-interactive --include-desktop --no-gateway-service
-   ```
-2. Optional (recommended): install local [second-brain-engine](https://github.com/npcmaul/second-brain-engine) at `~/Projects/github/npcmaul/second-brain-engine` so `scripts/install.sh` auto-wires `mcp_servers.second-brain`.
-
-### Sync, Validate, and Launch
-
-```bash
-git clone https://github.com/npcmaul/hermes-coder.git ~/Projects/github/npcmaul/hermes-coder
-cd ~/Projects/github/npcmaul/hermes-coder
-
-# 1. Sync profile, skills, hardened Docker config, second-brain MCP, and guidebook
-./scripts/install.sh
-
-# 2. Run empirical smoke benchmark and hygiene gate
-./scripts/smoke-test-benchmark.sh
-./scripts/verify-hygiene.sh
-
-# 3. One-time host prerequisites (if not completed yet)
-omarchy-setup-security-sudoless-docker   # Omarchy native sudoless Docker setup (reboot 1x to apply to desktop)
-docker pull nousresearch/hermes-sandbox:desktop   # Pre-pull once to avoid 60s probe / 120s run timeouts
-hermes -p coder model                    # Recommended zero-billing: openai-codex -> gpt-6-luna (base 272K)
-hermes -p coder fallback                 # Recommended backup: Google AI Studio (free key) or qwen-oauth
-
-# 4. Launch Hermes Desktop (fast launch without rebuilding Electron) or lightweight dashboard
-hermes desktop --skip-build
-# or low-RAM web UI at http://127.0.0.1:9119:
-hermes dashboard --skip-build
-```
+1. **Provider Stability Post-Pilot (After Jan 9, 2027):** Google's post-pilot policy for the Google AI Ultra Hermes OAuth integration (continuation, pricing, non-Ultra eligibility, and privacy terms) is clear, and a reliable second vendor slot exists for true cross-family `@poteto` vs `@interrogator` review.
+2. **Hermes `v1.0.2+` `/context` Token Budget Audit:** Local Hermes is upgraded from `v0.23.6` to `v1.0.2+` and real Turn-1 `/context` input token overhead with `60` `pstack` skill metadata entries + `second-brain` (`9` tools) + `graphify` (`12` tools) is measured empirically (`~20k-26k` estimated prefix) with verified `prompt_caching.cache_ttl: auto` hit rates.
+3. **Cross-Vendor `delegate_task` Proof:** Verified that Hermes `delegate_task` cleanly isolates `@interrogator` in fresh context on a different model family and reliably returns JSON valid against [contracts/review.schema.json](contracts/review.schema.json).
+4. **Reconfigured Companion MCP Proof:** `second-brain-engine` and `graphify` stdio MCP servers boot cleanly inside the Hermes `pstack` profile alongside hardened Docker terminal execution without host path leaks or container startup timeouts.
+5. **Net Subtraction Rule:** Activating `hermes-stack` retires OpenBot and freezes `agent-stack` so total active daily engineering stacks remains `1`.
 
 ---
 
-## 7. Documentation Reading Order
+## 6. Documentation Reading Order
 
-1. [README.md](README.md) - System purpose, architecture summary, empirical scoreboard, and quickstart.
-2. [ARCHITECTURE.md](ARCHITECTURE.md) - Layered design, component contracts, and trust boundaries.
-3. [docs/GUIDEBOOK.md](docs/GUIDEBOOK.md) - Full step-by-step operational guidebook (Indonesian), RAM budget matrix, Kanban playbook, troubleshooting, and verified `v0.23.6` cheat sheet.
-4. [skills/agy-coder-delegation/SKILL.md](skills/agy-coder-delegation/SKILL.md), [skills/local-e2e-verification/SKILL.md](skills/local-e2e-verification/SKILL.md), [skills/second-brain-wiki/SKILL.md](skills/second-brain-wiki/SKILL.md) - Active runtime skill contracts.
+1. [README.md](README.md) - Prototype status, Gen 1-3 lineage, gap-closure matrix, 5-layer overview, and graduation criteria.
+2. [ARCHITECTURE.md](ARCHITECTURE.md) - Five-layer decomposition, component contracts, memory boundaries, token-budget honesty, and failure modes.
+3. [docs/WORKFLOW_BLUEPRINT.md](docs/WORKFLOW_BLUEPRINT.md) - Cursor-to-Hermes `pstack` mapping, `second-brain` & `graphify` integration, Kanban + 4-layer local E2E flow, RAM budget, and pre-graduation verification checklist.
+4. [docs/PROVIDER_AUTH_MATRIX.md](docs/PROVIDER_AUTH_MATRIX.md) - Verified native Hermes authentication matrix (Google AI Ultra OAuth pilot, Unpaid Services data boundary, multi-vendor pairing, and zero-billing fallbacks).
+5. [contracts/review.schema.json](contracts/review.schema.json) - Machine-readable JSON Schema contract for fresh-context `@interrogator` `delegate_task` output.
+6. [config/config.prototype.yaml](config/config.prototype.yaml) and [config/SOUL.prototype.md](config/SOUL.prototype.md) - Portable Hermes `v1.0.2+` `pstack` profile config and persona prototypes.
+7. [CHANGELOG.md](CHANGELOG.md) - Evolution log including `v1.0.1-legacy` archival pointer.
 
 ---
 
-## 8. References and Provenance
+## 7. References and Provenance
 
-- **Hermes Agent:** [NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent) (`v0.23.6`, official docs at [hermes-agent.nousresearch.com](https://hermes-agent.nousresearch.com/)).
-- **Workflow Inspiration:** Wanderloots - *"The Last Coding Agent You'll Need? How I Give Hermes Coding Powers"* (`BDdy1MamCfE`), adapted for `agy` + lightweight fallbacks and zero-billing local verification.
-- **Knowledge Companion:** [npcmaul/second-brain-engine](https://github.com/npcmaul/second-brain-engine) (Apache-2.0 bi-temporal Obsidian Markdown MCP server).
-- **Sibling Execution Stack:** [npcmaul/agent-stack](https://github.com/npcmaul/agent-stack) (`backnotprop/pstack` + OpenBot for `pstack` and general assistant workflows).
+| Component | Upstream Reference | Notes |
+|---|---|---|
+| **Hermes Agent (`v1.0.0` - `v1.0.2` Olympus Release)** | [NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent) | Open-source autonomous agent harness (MIT) |
+| **pstack Methodology & Skills** | [backnotprop/pstack](https://github.com/backnotprop/pstack) / Lauren Tan (`@poteto`) | `60` skills, `24` principles, `comment-sicko`, Inverse Pyramid (MIT) |
+| **Google AI Ultra Eligible Coding Agents Pilot** | [Google Blog (Dec 9, 2026)](https://blog.google/innovation-and-ai/technology/developers-tools/google-ai-ultra-eligible-coding-agents/) & [Google AI Studio Docs](https://aistudio.google.com/docs/google-ai-plan-in-other-apps) | 30-day pilot (Dec 9, 2026 - Jan 9, 2027) for 7 agents including Hermes Agent |
+| **Agent Skills Specification** | [agentskills.io](https://agentskills.io) | Portable `SKILL.md` discovery format supported natively by Hermes |
+| **Companion MCP Engines** | `npcmaul/second-brain-engine` & `graphify` | Local Obsidian SQLite FTS5 MCP (`9` tools) + structural code-graph MCP (`12` tools) |

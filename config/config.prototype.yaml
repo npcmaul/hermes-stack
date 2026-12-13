@@ -1,0 +1,107 @@
+# ==============================================================================
+# PROTOTYPE / ASPIRING CONFIGURATION - NOT YET DEPLOYED OR RUNTIME-VERIFIED
+# Repository: hermes-stack (Gen 3: Native pstack inside Hermes Agent v1.0.2+)
+# Host Profile: Arch-based Omarchy Linux, 15 GiB RAM ceiling, solo workstation
+# Notes:
+#   - Replace __PLACEHOLDER__ tokens before ever promoting to a live profile.
+#   - Never commit API keys, OAuth tokens, or live provider credentials here.
+#   - Zero external `agy` runtime wrappers: execution runs natively inside Hermes
+#     once multi-vendor OAuth / provider slots pass the Graduation Gate.
+# ==============================================================================
+
+profile:
+  name: pstack
+  status: prototype
+  target_hermes_version: ">=1.0.2"
+  role: native-pstack-engineering-stack
+
+# Hermes v1.0.0+ breaking-change alignment: gateway-backed sessions (no Desktop GUI)
+dashboard:
+  sessions: gateway
+
+# Mandatory prompt caching for 60 pstack skills + 21 MCP tool schemas (~20k-26k Turn-1 prefix)
+prompt_caching:
+  enabled: true
+  cache_ttl: auto
+
+# Native multi-vendor routing (configure interactively via `hermes model` / `hermes fallback`)
+# Builder (@poteto) and fresh-context Reviewer (@interrogator) MUST use distinct model families.
+# See docs/PROVIDER_AUTH_MATRIX.md before enabling Google AI Ultra OAuth pilot on private repos.
+model:
+  builder_slot:
+    provider: "__BUILDER_PROVIDER__" # e.g., opencode-go | anthropic-api | nous-portal | openai-api
+    model: "__BUILDER_MODEL__"
+  interrogator_slot:
+    provider: "__INTERROGATOR_PROVIDER__" # e.g., google-ai-ultra-oauth (pilot) | gemini-api-key
+    model: "__INTERROGATOR_MODEL__" # e.g., gemini-4-neon
+  fallback_chain:
+    - provider: "__FALLBACK_PROVIDER_1__"
+      model: "__FALLBACK_MODEL_1__"
+    - provider: "__FALLBACK_PROVIDER_2__"
+      model: "__FALLBACK_MODEL_2__"
+
+# Hardened persistent Docker terminal backend carried over from hermes-coder v1.0.1
+# Works cleanly here because pstack runs natively inside Hermes without invoking host `agy`.
+# Preflight rule: run `docker pull nousresearch/hermes-sandbox:desktop` before first launch.
+terminal:
+  backend: docker
+  container_cpu: 2
+  container_memory: 3584
+  container_disk: 20480
+  container_persistent: true
+  docker_mount_cwd_to_workspace: false
+  docker_network: true
+  docker_shm_size: 1g
+  docker_forward_env: []
+  docker_extra_args:
+    - --pids-limit=256
+  docker_run_as_host_user: false
+  persistent_shell: true
+
+# Skills policy: future installer MUST copy (`cp -a`, never symlink) 60 unmodified pstack
+# skills + custom-skills/ into ~/.hermes/profiles/pstack/skills/ for Docker safe-mount.
+skills:
+  loading_mode: tiered_on_demand
+  upstream_pstack_unmodified: true
+  copy_mode_for_docker_safe_mount: true
+
+# Sequential turn-taking invariant for 15 GiB RAM host ceiling
+delegation:
+  max_concurrent_children: 1
+
+kanban:
+  enabled: true
+  max_concurrent_dispatch: 1
+
+# Keep memory clean: disable duplicate memory_wiki because second-brain-engine + FEATURE_MAP.md
+# already serve as the authoritative strategic and technical sources of truth.
+memory:
+  disable_memory_wiki_plugin: true
+  bounded_core_files: true
+
+# Companion MCP gap-fillers (host-side stdio servers, zero credential mount into Docker)
+mcp_servers:
+  second-brain:
+    command: "__SECOND_BRAIN_BIN__"
+    args:
+      - serve
+      - --registry-path
+      - "__SECOND_BRAIN_REGISTRY__"
+    connect_timeout: 20.0
+    enabled: true
+  graphify:
+    command: "__GRAPHIFY_BIN__"
+    args:
+      - "__GRAPHIFY_ARGS__"
+    connect_timeout: 20.0
+    enabled: true
+
+# Cron guardrails: unattended scheduled jobs MUST execute only deterministic scripts
+# or metered API keys, NEVER consumer OAuth coding sessions.
+cron:
+  allow_consumer_oauth_execution: false
+  allowed_job_classes:
+    - deterministic_hygiene
+    - security_osv_audit
+    - git_status_digest
+    - state_db_reflection

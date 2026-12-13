@@ -65,6 +65,36 @@ else
   fail "Non-plain dash found in Markdown: $MD_DASH_HITS"
 fi
 
+# 7. Valid JSON syntax for all prototype contract schemas
+JSON_FILES_FOUND=0
+while IFS= read -r -d '' json_file; do
+  JSON_FILES_FOUND=1
+  if python3 -m json.tool "$json_file" >/dev/null 2>&1; then
+    pass "Valid JSON contract: ${json_file#"$TARGET_DIR"/}"
+  else
+    fail "Invalid JSON syntax: ${json_file#"$TARGET_DIR"/}"
+  fi
+done < <(find "$TARGET_DIR/contracts" -type f -name '*.json' -print0 2>/dev/null || true)
+
+if [[ "$JSON_FILES_FOUND" -eq 0 ]]; then
+  fail "No JSON contract files found under contracts/"
+fi
+
+# 8. Valid YAML syntax for all prototype config files
+YAML_FILES_FOUND=0
+while IFS= read -r -d '' yaml_file; do
+  YAML_FILES_FOUND=1
+  if python3 -c "import sys, yaml; yaml.safe_load(open(sys.argv[1], encoding='utf-8'))" "$yaml_file" >/dev/null 2>&1; then
+    pass "Valid YAML prototype config: ${yaml_file#"$TARGET_DIR"/}"
+  else
+    fail "Invalid YAML syntax (or PyYAML unavailable): ${yaml_file#"$TARGET_DIR"/}"
+  fi
+done < <(find "$TARGET_DIR/config" -type f \( -name '*.yaml' -o -name '*.yml' \) -print0 2>/dev/null || true)
+
+if [[ "$YAML_FILES_FOUND" -eq 0 ]]; then
+  fail "No YAML prototype files found under config/"
+fi
+
 if [[ "$FAILURES" -gt 0 ]]; then
   echo "HYGIENE GATE: FAIL ($FAILURES issue(s))" >&2
   exit 2

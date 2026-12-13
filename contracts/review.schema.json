@@ -1,0 +1,208 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/npcmaul/hermes-stack/contracts/review.schema.json",
+  "title": "HermesStackInterrogatorReview",
+  "description": "Structured output contract returned by a fresh-context cross-vendor @interrogator subagent (Hermes delegate_task) back to the continuous @poteto builder session in hermes-stack. Keeps parent context clean while enforcing uncheatable verdicts and bridging verified lessons to second-brain MCP and GARDENING_QUEUE.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "task_id",
+    "status",
+    "attempt",
+    "max_retries",
+    "branch",
+    "builder_model",
+    "reviewer_model",
+    "cross_vendor_verified",
+    "diff_stat",
+    "hygiene_gate",
+    "verification_checks",
+    "review_verdict",
+    "blocking_issues",
+    "lessons_learned",
+    "next_action"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0.0-prototype"
+    },
+    "task_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "description": "Hermes Kanban card ID or brief identifier."
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "PASS",
+        "NEEDS_FIX",
+        "BLOCKED",
+        "CIRCUIT_BREAKER_TRIPPED"
+      ]
+    },
+    "attempt": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 3
+    },
+    "max_retries": {
+      "type": "integer",
+      "const": 3
+    },
+    "branch": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "description": "Git feature branch or hermes worktree branch containing the candidate diff."
+    },
+    "builder_model": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "description": "Provider/model identifier used by the continuous @poteto builder session."
+    },
+    "reviewer_model": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "description": "Provider/model identifier used by the fresh-context @interrogator delegate_task."
+    },
+    "cross_vendor_verified": {
+      "type": "boolean",
+      "description": "True only when reviewer_model belongs to a different model family than builder_model."
+    },
+    "diff_stat": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "files_changed",
+        "insertions",
+        "deletions"
+      ],
+      "properties": {
+        "files_changed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "insertions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "deletions": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "hygiene_gate": {
+      "type": "string",
+      "enum": [
+        "PASS",
+        "FAIL"
+      ],
+      "description": "Outcome of deterministic scripts/verify-hygiene.sh run before adversarial review."
+    },
+    "verification_checks": {
+      "type": "array",
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "layer",
+          "command",
+          "outcome"
+        ],
+        "properties": {
+          "layer": {
+            "type": "string",
+            "enum": [
+              "static_hygiene",
+              "unit",
+              "live_api",
+              "playwright_e2e",
+              "formal_or_property"
+            ]
+          },
+          "command": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "PASS",
+              "FAIL",
+              "BLOCKED"
+            ]
+          }
+        }
+      }
+    },
+    "review_verdict": {
+      "type": "string",
+      "enum": [
+        "PASS",
+        "NEEDS_FIX",
+        "SKIPPED_HYGIENE_FAIL"
+      ]
+    },
+    "blocking_issues": {
+      "type": "array",
+      "maxItems": 10,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 240
+      },
+      "description": "Concrete file-and-line defects or graphify blast-radius risks requiring fixes."
+    },
+    "lessons_learned": {
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "scope",
+          "summary",
+          "destination"
+        ],
+        "properties": {
+          "scope": {
+            "type": "string",
+            "enum": [
+              "strategic",
+              "repo_gardening",
+              "orchestrator_taste"
+            ]
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "destination": {
+            "type": "string",
+            "enum": [
+              "second-brain",
+              "handoff/GARDENING_QUEUE.md",
+              "hermes-memory"
+            ]
+          }
+        }
+      },
+      "description": "Verified durable lessons routed to their exact authoritative store without duplicating memory systems."
+    },
+    "next_action": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "Single concrete next step for the builder or human merge gate."
+    }
+  }
+}
